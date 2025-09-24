@@ -12,9 +12,48 @@
 #include <cuda.h>
 #include <math.h>
 #include <optix.h>
-#include <optixu/optixu_math_namespace.h>
-#include <optixu/optixu_matrix_namespace.h>
-#include <optixu/optixu_aabb_namespace.h>
+#include <vector_types.h>
+#include <vector_functions.h>
+
+// OptiX 7.0+ doesn't have optixu namespace, so we define the math functions ourselves
+namespace optix {
+    // Basic vector operations that were in optixu
+    inline __host__ __device__ float dot(const float3& a, const float3& b) {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+    
+    inline __host__ __device__ float3 cross(const float3& a, const float3& b) {
+        return make_float3(a.y * b.z - a.z * b.y,
+                          a.z * b.x - a.x * b.z,
+                          a.x * b.y - a.y * b.x);
+    }
+    
+    inline __host__ __device__ float length(const float3& v) {
+        return sqrtf(dot(v, v));
+    }
+    
+    inline __host__ __device__ float3 normalize(const float3& v) {
+        float len = length(v);
+        return make_float3(v.x / len, v.y / len, v.z / len);
+    }
+    
+    inline __host__ __device__ float3 operator+(const float3& a, const float3& b) {
+        return make_float3(a.x + b.x, a.y + b.y, a.z + b.z);
+    }
+    
+    inline __host__ __device__ float3 operator-(const float3& a, const float3& b) {
+        return make_float3(a.x - b.x, a.y - b.y, a.z - b.z);
+    }
+    
+    inline __host__ __device__ float3 operator*(const float3& a, float s) {
+        return make_float3(a.x * s, a.y * s, a.z * s);
+    }
+    
+    inline __host__ __device__ float3 operator*(float s, const float3& a) {
+        return make_float3(a.x * s, a.y * s, a.z * s);
+    }
+}
+
 using namespace optix;
 
 #define ANY_RAY			0

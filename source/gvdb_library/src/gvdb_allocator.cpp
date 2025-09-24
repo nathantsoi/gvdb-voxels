@@ -901,15 +901,25 @@ void Allocator::AtlasReleaseAll ()
 			mAtlas[n].cpu = 0x0;
 		}
 
-		// Destroy Surf/Tex Objects
+		// Destroy Surf/Tex Objects (graceful cleanup - don't crash on errors)
 		if (mAtlas[n].surf_obj != 0x0) {
-			cudaCheck(cuSurfObjectDestroy(mAtlas[n].surf_obj), "Allocator", "AtlasReleaseAll", "cuSurfObjectDestroy", "", mbDebug);
+			CUresult res = cuSurfObjectDestroy(mAtlas[n].surf_obj);
+			if (res != CUDA_SUCCESS && mbDebug) {
+				const char* errmsg = "";
+				cuGetErrorString(res, &errmsg);
+				gprintf("Warning: cuSurfObjectDestroy failed during cleanup: %s\n", errmsg);
+			}
 			mAtlas[n].surf_obj = 0x0;
 		}
 
-		// Destroy Surf/Tex Objects
+		// Destroy Surf/Tex Objects (graceful cleanup - don't crash on errors)
 		if (mAtlas[n].tex_obj != 0x0) {
-			cudaCheck(cuTexObjectDestroy(mAtlas[n].tex_obj), "Allocator", "AtlasReleaseAll", "cuTexObjectDestroy", "", mbDebug);
+			CUresult res = cuTexObjectDestroy(mAtlas[n].tex_obj);
+			if (res != CUDA_SUCCESS && mbDebug) {
+				const char* errmsg = "";
+				cuGetErrorString(res, &errmsg);
+				gprintf("Warning: cuTexObjectDestroy failed during cleanup: %s\n", errmsg);
+			}
 			mAtlas[n].tex_obj = 0x0;
 		}
 

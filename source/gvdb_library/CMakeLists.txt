@@ -259,6 +259,7 @@ if(GVDB_BUILD_OPENVDB)
             message(STATUS "Note: GVDB_OPENVDB_INSTALL_PATH not specified; assuming OpenVDB has been installed in ${GVDB_OPENVDB_INSTALL_PATH} (which should contain cmake/OpenVDB).")
         endif()
         list(APPEND CMAKE_MODULE_PATH "${GVDB_OPENVDB_INSTALL_PATH}/cmake/OpenVDB")
+        list(APPEND CMAKE_MODULE_PATH "/usr/local/openvdb/lib/cmake/OpenVDB/")
         find_package(OpenVDB REQUIRED) # GVDB_BUILD_OPENVDB was specified!
         target_link_libraries(gvdb PUBLIC OpenVDB::openvdb)
     endif()
